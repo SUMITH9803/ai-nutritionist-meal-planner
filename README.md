@@ -1,58 +1,137 @@
-# Nourish AI — Meal Planner
+# Nourish AI — Meal Planner & Food Journal
 
-Nourish AI is a mobile meal-planning and food logging app for iOS and Android, built with Expo, React Native, TypeScript, and Expo Router. It evolves the original Colab notebook into a locally stored personal app with Gemini-powered planning.
+Nourish AI turns personal food preferences and nutrition goals into an editable meal plan, shopping list, and lightweight food journal. It combines Gemini-generated suggestions with local-first tracking and clearly labeled nutrition and price references.
 
-## Version 3.0.0
+**Current release:** 3.0.0 · **Android version code:** 4 · **Platforms:** Android and iOS source (no signed iOS build is currently published)
 
-This release adds evidence-aware nutrition and market references, improves date handling for food logs, and refines the interface around a monochrome liquid-glass visual system. Android version code: `4`.
+[Project source](https://github.com/SUMITH9803/ai-nutritionist-meal-planner) · [Android APK](https://github.com/SUMITH9803/ai-nutritionist-meal-planner/releases/download/v3.0.0/Nourish-AI-v3.0.0-update.apk) · [All v3.0.0 downloads](https://github.com/SUMITH9803/ai-nutritionist-meal-planner/releases/tag/v3.0.0)
 
-## Features
+## Why it was built
 
-- Creates 1–7 day Gemini meal plans with calorie, protein, diet, allergy, cuisine, and regional-style preferences.
-- Adds a weekly Veg / Non-veg / Eggetarian schedule, per-meal overrides, presets, and selectable non-veg ingredients. The plan request includes these as strict day rules, and returned plans are checked and repaired.
-- Suggests calorie and protein targets from an optional body profile using Mifflin–St Jeor and an activity multiplier. The profile stays on the device; only accepted calorie and protein targets are sent with a plan request.
-- Saves weekly weight entries, shows a smoothed trend, and offers an optional manual calorie adjustment suggestion after a stall. Targets never change automatically.
-- Lets users swap a meal, select a quicker alternative, and update groceries to match ingredient data when available.
-- Supports optional daily or weekly budget estimates and a “Make it cheaper” regeneration action.
-- Logs meals from a camera or photo library. Gemini estimates dish, portion, calories, and macros; users can edit the result before saving. The home screen compares logged calories with the daily target.
-- Checks foods against USDA FoodData Central search results, scales per-100 g nutrition by an editable gram amount, and caches recent searches for offline reference. A personal USDA API key is optional and stored in encrypted device storage.
-- For INR plans, shows a dated limited-basket national daily retail reference from India's Department of Consumer Affairs beside matching grocery items. This is a market benchmark, not a local store quote or a recalculation of the Gemini grocery total.
-- Uses coordinated monochrome palettes, translucent glass surfaces, system typography, reduced-motion and reduced-transparency handling, haptics, Android 12+ background blur, and tinted fallback surfaces on older Android versions.
-- Keeps saved plans, schedule, body profile, weight logs, food logs, themes, grocery checkmarks, and preferences on-device. The Gemini key uses encrypted device storage.
-- Preserves older saved plans, including the legacy `costInr` cost field.
+Meal-planning tools often stop at a list of recipes. A plan is harder to use when it ignores a household’s weekday eating pattern, regional food traditions, preparation time, budget, or the actual ingredients someone will buy. AI can make a plan quickly, but its nutrition and cost numbers can look more certain than they are.
 
-## Run the app
+Nourish AI was built to make a generated plan more practical and reviewable: users can set their own schedule, swap a meal, choose an easier alternative, see the resulting shopping list, track progress, and compare selected foods with published reference data. The app makes estimates visible and gives the user control over edits and target changes.
 
-Install Node.js, then:
+## Who it is for
+
+- People who want flexible meal ideas organized around a calorie or protein target.
+- People following a weekly vegetarian, eggetarian, or non-vegetarian routine, including meal-by-meal exceptions.
+- People who prefer regional home-style food, need shorter-preparation alternatives, or plan around a grocery budget.
+- People who want a private, on-device food and weight log without creating an account.
+
+It is a general-purpose planning and journaling app, not a clinical nutrition service. It is not designed to diagnose or treat a condition, and it should not replace a registered dietitian or clinician.
+
+## App screenshots
+
+These are genuine screenshots of the app running in Expo Web at a 430 × 932 mobile viewport. Browser previews demonstrate the shared React Native interface; spacing, system UI, camera behavior, and blur can differ on a physical device.
+
+<table>
+  <tr>
+    <td align="center"><img src="mobile/assets/screenshots/home.png" width="220" alt="Nourish AI home screen with daily food log and meal plan entry points"><br><b>Home & daily log</b></td>
+    <td align="center"><img src="mobile/assets/screenshots/planner.png" width="220" alt="Meal planner with calorie goals and optional body profile"><br><b>Planner & body profile</b></td>
+    <td align="center"><img src="mobile/assets/screenshots/progress.png" width="220" alt="Weekly weight and progress screen"><br><b>Weight & progress</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mobile/assets/screenshots/nutrition.png" width="220" alt="FoodData Central nutrition reference lookup"><br><b>Nutrition reference</b></td>
+    <td align="center"><img src="mobile/assets/screenshots/settings.png" width="220" alt="Monochrome themes, currency, and local privacy settings"><br><b>Settings & themes</b></td>
+  </tr>
+</table>
+
+## How it is built
+
+| Layer | Implementation |
+| --- | --- |
+| Mobile app | Expo SDK 58, React Native 0.88, TypeScript 6, Expo Router |
+| Plan generation, meal swaps, cheaper alternatives, photo estimates | Google Gemini API; the user supplies and stores their own key |
+| Food composition reference | USDA FoodData Central search API; optional personal data.gov key |
+| India grocery reference | Department of Consumer Affairs daily national-average retail price page; INR plans only |
+| Local persistence | AsyncStorage for plans, preferences, logs, and lookup cache; SecureStore for API keys |
+| Charts and interaction | React Native SVG, Reanimated, Expo Blur, Linear Gradient, and Expo Haptics |
+
+The body profile stays on the device. Plan prompts receive the accepted calorie/protein targets and food-planning preferences, not age, sex, height, or weight. Gemini-powered actions need a network connection; saved plans, logs, and cached references remain available offline.
+
+## Functionality
+
+### Personalized planning and food schedule
+
+- Create a one-to-seven-day plan with diet, cuisine, regional style, allergies, preferences, calories, and protein targets.
+- Set each weekday to Veg, Non-veg, or Eggetarian. Choose a preset, allow non-veg only on weekends, or set a custom week; individual meals can override that day’s rule.
+- Choose permitted non-veg types. The prompt sends the schedule as a strict rule, and the app checks the result and asks Gemini to repair a violation.
+- Regional choices include Indian styles such as Hyderabadi, Andhra/Telugu, South Indian, Punjabi, Gujarati, Bengali, Maharashtrian, Kerala, and Rajasthani, plus several international regional styles.
+
+### Body profile and targets
+
+- Optionally enter age, sex, height, weight, goal, unit system, and usual activity level.
+- Use Mifflin–St Jeor with an activity multiplier to suggest daily calories and protein. Review the short calculation explanation, accept the suggestion, or override it.
+- Keep body measurements local. Only the resulting targets are included in a Gemini plan request.
+
+### Plan details, meal swaps, and easier versions
+
+- Review each day’s meals, preparation time, calorie total, estimated macros, and a macro breakdown.
+- Swap a single meal with Gemini while retaining the day’s calorie arithmetic and food-schedule constraints.
+- Select an optional lower-effort version with fewer ingredients and a shorter prep time. Grocery items follow the selected version when ingredient data is available.
+- If deterministic calorie reconciliation is needed, the app scales displayed macros and recognized quantities in meal descriptions and grocery quantities. This is a practical text adjustment, not a recipe-level nutrient calculation.
+
+### Grocery lists and budget planning
+
+- Consolidate plan ingredients, separate non-veg items, and check items off while shopping.
+- Set a daily or weekly budget in the chosen currency. Compare the Gemini cost estimate to the budget and ask for a cheaper alternative plan.
+- For INR plans, compare matching ingredients with a dated Government of India national-average retail price per kilogram. The market panel covers only listed commodities and does not calculate a locally accurate basket total.
+
+### Nutrition reference check
+
+- Search USDA FoodData Central, choose the closest food record, enter grams, and view energy and macros scaled from the per-100 g values.
+- Store a personal USDA API key securely in Settings. Search terms are sent to USDA only when the user searches.
+- Cache recent lookups on-device for offline review.
+
+USDA values describe a selected food record and preparation. They are a reference for checking an ingredient, not an automatic validation of an entire AI-generated recipe.
+
+### Weight, progress, and food photo log
+
+- Save one editable weight entry each week and view a smoothed trend.
+- After a multi-week stall, review an optional small calorie-target adjustment; it is never applied automatically.
+- Take or select a meal photo, ask Gemini for a dish/portion estimate, edit the calories and macros, then save it to the local food log.
+- See logged calories against the daily target on Home. The food log uses the device’s local calendar date.
+- Delete all local weight and food-log progress data from Settings.
+
+### Interface and accessibility
+
+- Use five coordinated monochrome palettes: Pearl, Graphite, Mist, Silver, and Warm Gray. Existing saved theme identifiers remain compatible.
+- Reusable translucent glass surfaces, limited blur layers, soft gradients, rounded controls, and system fonts create a consistent layout.
+- Reanimated press feedback, haptics, and bottom-sheet/modal transitions support common actions. Reduced Motion and Reduce Transparency settings are respected, with tinted solid surfaces where blur is unavailable or disabled.
+
+## Privacy and data flows
+
+- No account or analytics service is used.
+- Saved plans, preferences, body profile, weight entries, food logs, photo URIs, and lookup caches are stored on-device. API keys are kept in SecureStore.
+- Plan generation, meal swaps, cheaper-plan generation, and photo analysis send the relevant request data to Google’s Gemini API. A selected photo is sent to Gemini for analysis; its URI stays local.
+- Optional FoodData Central searches send the search term and user’s USDA API key to USDA. India price references are fetched from the government price-monitoring website and cached locally.
+- Raw body measurements are not sent to Gemini or USDA.
+
+## Nutrition and price accuracy
+
+Meal calories, macros, portions, photo analysis, body-based target suggestions, and Gemini grocery totals are estimates, not lab measurements or medical advice. Matching the selected calorie target ensures displayed arithmetic totals that number; it does not prove the recipe has those calories or macros.
+
+FoodData Central is a reference database, not a real-time assay of a meal; its food-data categories have different publication schedules. The India price panel is a dated national average for a limited monitored basket, not a retailer quote, city-specific price, or real-time price for every ingredient. Review portions, ingredient labels, allergy information, and cross-contact risks. Seek qualified clinical guidance for medical needs.
+
+Older saved plans remain readable, including plans that use the legacy `costInr` field.
+
+## Run locally
+
+Install Node.js 20 or later, then:
 
 ```sh
 cd mobile
-npm install
+npm ci
+npm run typecheck
+npm run lint
 npx expo start
 ```
 
-Scan the QR code with Expo Go. For a local Android native run, use `npx expo run:android`. A local iOS native build requires macOS and Xcode. Remote signed iOS builds can use EAS after Expo and Apple signing credentials are configured; no signed iOS build is included with this source.
+Add the Gemini key in Settings to use AI-powered features. Add a personal FoodData Central key to enable live USDA searches. Both keys remain on the device.
 
-## Connect Gemini
+## Android release
 
-1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. Save the key in the app’s Settings.
-3. Generate a plan, swap a meal, request a cheaper plan, or analyze a meal photo.
+The published arm64 APK is [Nourish AI v3.0.0](https://github.com/SUMITH9803/ai-nutritionist-meal-planner/releases/download/v3.0.0/Nourish-AI-v3.0.0-update.apk). Its Android package is `com.sumith9803.nourishai`, version code `4`, target SDK `36`. Its signature matches v1.2.0 for in-place updates. Physical-device installation was not tested.
 
-Gemini-powered features require network access. Offline, saved plans, grocery lists, body profiles, weight logs, and food logs remain available. This personal app calls Gemini directly using a user-supplied key. A public commercial service should move API calls behind a protected backend with authentication and usage limits.
-
-## Local data and privacy
-
-Plans, preferences, body measurements, weight logs, food-log entries, selected photo URIs, and price/nutrition lookup caches are saved locally with AsyncStorage. Gemini and optional USDA keys are saved in SecureStore. Body measurements are not sent to Gemini; plan requests include only the chosen calorie and protein targets. A meal photo is sent to Google's Gemini API for analysis, while the photo itself remains stored on the device. Food search terms and the user's USDA key are sent to FoodData Central for optional nutrition lookup. INR price references are fetched from the Government of India price-monitoring page. Food preferences and optional budget are sent to Gemini when generating plans. There is no account or analytics service in this version. Settings can delete all local weight and food-log progress data.
-
-## Project layout
-
-- `mobile/app/` — Expo Router screens for the home, planner, plans, grocery list, progress, settings, nutrition checks, photo logging, and plan details.
-- `mobile/src/data.ts` — Gemini prompts, schedule validation, calorie reconciliation, and meal/photo analysis.
-- `mobile/src/store.tsx` — local plans, preferences, body profile, schedule, and progress storage.
-- `mobile/src/theme.ts` and `mobile/src/ui.tsx` — theme tokens and reusable glass-inspired interface components.
-- `meal_planner.ipynb` — original notebook prototype, retained as a reference.
-
-## Nutrition and safety
-
-Targets, food-photo analysis, generated meal nutrition, portions, and Gemini grocery costs are estimates and are not medical advice. USDA FoodData Central is a reference composition database: food selection, preparation, brands, and portion weights still matter. Its data updates on different schedules; it is not a live assay of a meal. India's price panel is a dated national daily average for a limited commodity basket, not live pricing for every ingredient, city, or retailer. Calorie reconciliation makes displayed meal totals add to the requested target; it cannot validate real food composition. Review ingredient quantities, labels, and allergy cross-contact risks. For medical conditions, pregnancy, eating disorders, or anyone under 18, consult a qualified clinician or registered dietitian.
+The project contains cross-platform iOS source, but no signed iOS artifact is claimed because an EAS iOS build has not completed.
