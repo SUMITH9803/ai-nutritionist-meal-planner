@@ -1,0 +1,23 @@
+export type MealVersion = { name: string; description: string; calories: number; protein: number; carbs: number; fat: number; prepMinutes?: number; ingredients?: string[] };
+export type Meal = { name: string; time: string; description: string; calories: number; protein: number; carbs: number; fat: number; prepMinutes?: number; ingredients?: string[]; mainVersion?: MealVersion; easierVersion?: MealVersion; selectedVersion?: 'main' | 'easier' };
+export type PlanDay = { day: number; meals: Meal[]; calories: number; protein: number; carbs: number; fat: number };
+export type GroceryItem = { name: string; quantity: string; category: string; nonVeg?: boolean };
+export type MealType = 'Veg' | 'Non-veg' | 'Eggetarian';
+export type DaySchedule = { day: number; type: MealType; overrides?: Record<string, MealType> };
+export type WeeklySchedule = { preset: string; days: DaySchedule[]; nonVegTypes: string[] };
+export type BodyProfile = { age: string; sex: 'female' | 'male'; heightCm: string; weightKg: string; goal: 'lose' | 'maintain' | 'gain'; activity: 'sedentary' | 'light' | 'moderate' | 'active' };
+export type WeightEntry = { id: string; date: string; weightKg: number };
+export type FoodLogEntry = { id: string; date: string; name: string; portion: string; calories: number; protein: number; carbs: number; fat: number; photoUri?: string };
+export type MealPlan = {
+  id: string;
+  title: string;
+  createdAt: string;
+  days: PlanDay[];
+  grocery: GroceryItem[];
+  cost?: number;
+  currency?: string;
+  costInr?: number;
+  note: string;
+  input: { calories: number; protein: number; diet: string; cuisine: string; days: number; allergies: string; currency?: string; schedule?: WeeklySchedule; budget?: number; budgetPeriod?: 'daily' | 'weekly'; region?: string };
+};
+export type PlanInput = { calories: number; protein: number; diet: string; cuisine: string; days: number; allergies: string; preferences: string; currency: string; schedule?: WeeklySchedule; budget?: number; budgetPeriod?: 'daily' | 'weekly'; region?: string };
